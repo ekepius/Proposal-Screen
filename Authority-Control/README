@@ -1,0 +1,172 @@
+# Enhanced Governance Proposal Veto System
+A decentralized governance smart contract built on Stacks that enables community-driven proposal submission and voting while maintaining oversight through designated veto authorities. This system combines democratic participation with executive oversight to prevent malicious or harmful proposals from being executed.
+
+## Features
+- **Democratic Proposal System**: Community members can submit and vote on governance proposals
+- **Executive Oversight**: Designated veto authorities can prevent harmful proposals from execution
+- **Flexible Voting Periods**: Configurable proposal duration constraints
+- **Comprehensive Tracking**: Full audit trail of all proposal activities
+- **Access Control**: Role-based permissions for different system participants
+
+## System Architecture
+### Core Components
+1. **Proposals**: Community-submitted governance proposals with title, description, and voting period
+2. **Voting System**: One-vote-per-address system with affirmative/negative vote tracking
+3. **Veto Authority**: Special roles that can block proposal execution
+4. **Lifecycle Management**: Complete proposal workflow from submission to execution or veto
+
+### Key Constants
+- **Default Minimum Proposal Duration**: 1,440 blocks (~24 hours)
+- **Default Maximum Proposal Duration**: 144,000 blocks (~100 days)
+- **Maximum Title Length**: 100 ASCII characters
+- **Maximum Description Length**: 500 ASCII characters
+
+## Data Structures
+### Proposal Registry
+Each proposal contains:
+- Unique identifier and metadata (title, description, creator)
+- Timing information (creation block, voting deadline)
+- Status flags (vetoed, executed)
+- Voting statistics (participant count, vote tallies)
+
+### Veto Authority Registry
+Tracks authorized veto principals with:
+- Registration details and timestamps
+- Active/inactive status
+- Registering deployer information
+
+### Voting Records
+Individual vote tracking with:
+- Voter address and proposal ID mapping
+- Vote decision (true/false) and timestamp
+- Aggregate tallies by proposal
+
+## Function Categories
+### Read-Only Functions
+
+#### Proposal Queries
+- `get-proposal-complete-details(uint)` - Retrieve full proposal information
+- `get-comprehensive-proposal-status-report(uint)` - Complete proposal status with voting data
+- `check-proposal-currently-active-status(uint)` - Verify if proposal is in active voting period
+- `get-total-proposals-created-count()` - Total number of proposals submitted
+
+#### Voting Queries
+- `get-proposal-voting-summary(uint)` - Aggregate vote counts for a proposal
+- `get-community-member-voting-record(uint, principal)` - Individual voting record
+
+#### Authority Management
+- `get-veto-authority-registration-details(principal)` - Veto authority information
+- `check-veto-authority-active-status(principal)` - Verify active veto authority status
+
+#### System Configuration
+- `get-proposal-duration-configuration-limits()` - Current min/max proposal duration settings
+
+### Public Functions
+#### Proposal Management
+- `submit-new-governance-proposal(string, string, uint)` - Submit new proposal with title, description, and duration
+- `cast-community-member-vote(uint, bool)` - Vote on active proposals (true = affirmative, false = negative)
+- `finalize-proposal-execution-process(uint)` - Mark proposal as executed (creator only)
+
+#### Veto System
+- `execute-proposal-veto-action(uint)` - Veto a proposal (veto authorities only)
+
+#### Authority Management (Deployer Only)
+- `register-new-veto-authority-principal(principal)` - Add new veto authority
+- `deactivate-veto-authority-access(principal)` - Deactivate existing veto authority
+- `update-proposal-duration-constraints-configuration(uint, uint)` - Update system timing constraints
+
+## Usage Examples
+### Submitting a Proposal
+
+```clarity
+(contract-call? .governance-contract submit-new-governance-proposal 
+  "Increase Block Rewards" 
+  "Proposal to increase mining rewards by 10% to incentivize network security" 
+  u10080) ;; ~7 days in blocks
+```
+
+### Casting a Vote
+```clarity
+;; Vote in favor of proposal #1
+(contract-call? .governance-contract cast-community-member-vote u1 true)
+
+;; Vote against proposal #1
+(contract-call? .governance-contract cast-community-member-vote u1 false)
+```
+
+### Vetoing a Proposal (Veto Authority Only)
+```clarity
+(contract-call? .governance-contract execute-proposal-veto-action u1)
+```
+
+### Checking Proposal Status
+
+```clarity
+(contract-call? .governance-contract get-comprehensive-proposal-status-report u1)
+```
+
+## Access Control
+### Contract Deployer
+- Register/deactivate veto authorities
+- Update system configuration parameters
+- Automatically registered as initial veto authority
+
+### Veto Authorities
+- Can veto any non-executed proposal
+- Cannot vote on proposals (oversight role only)
+- Must be explicitly registered by deployer
+### Community Members
+- Can submit proposals
+- Can vote once per proposal
+- Can execute their own proposals (if not vetoed)
+
+## Error Codes
+| Code | Description |
+|------|-------------|
+| 100 | Unauthorized access denied |
+| 101 | Proposal identifier not found |
+| 102 | Proposal already vetoed |
+| 103 | Proposal already executed |
+| 104 | Invalid proposal identifier value |
+| 105 | Veto authority already registered |
+| 106 | Veto authority not found |
+| 107 | Proposal voting period expired |
+| 108 | Invalid proposal duration range |
+| 109 | Voter already cast vote |
+| 110 | Voting not permitted |
+| 111 | Invalid principal address |
+
+## Security Features
+### Validation
+- Comprehensive input validation for all parameters
+- Principal address validation to prevent zero-address issues
+- Proposal identifier bounds checking
+
+### Access Control
+- Role-based permission system
+- One-vote-per-address enforcement
+- Time-based voting windows
+
+### State Protection
+- Immutable vote records once cast
+- Proposal status consistency checks
+- Double-execution prevention
+
+## Deployment
+1. Deploy the contract to Stacks blockchain
+2. The deployer automatically becomes the initial veto authority
+3. Configure additional veto authorities as needed
+4. Set appropriate proposal duration limits for your use case
+
+## Integration
+This contract can be integrated into larger governance systems or used standalone. The comprehensive read-only functions make it suitable for building user interfaces and monitoring tools.
+
+### Frontend Integration
+- Use read-only functions for real-time status updates
+- Implement proposal browsing and voting interfaces
+- Create admin panels for veto authority management
+
+### Backend Integration
+- Monitor contract events for proposal lifecycle tracking
+- Implement notification systems for proposal deadlines
+- Build analytics dashboards using voting data
